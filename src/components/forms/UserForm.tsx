@@ -7,6 +7,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { User, CreateUserRequest, UpdateUserRequest, ApiError } from '../../types';
+import { RolUser } from '../../types';
 import { Button, Input } from '../ui';
 
 /**
@@ -35,6 +36,7 @@ const createUserSchema = z.object({
     .regex(/[0-9]/, 'La contraseña debe contener al menos un número')
     .regex(/[^A-Za-z0-9]/, 'La contraseña debe contener al menos un carácter especial'),
   isActive: z.boolean(),
+  rolUser: z.nativeEnum(RolUser),
 });
 
 /**
@@ -88,6 +90,7 @@ const updateUserSchema = z.object({
       message: 'La contraseña debe contener al menos un carácter especial'
     }),
   isActive: z.boolean(),
+  rolUser: z.nativeEnum(RolUser),
 });
 
 type CreateUserFormData = z.infer<typeof createUserSchema>;
@@ -165,6 +168,7 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
       email: user?.email || '',
       password: '',
       isActive: user?.isActive ?? true,
+      rolUser: user?.rolUser || RolUser.USER,
     },
   });
 
@@ -186,6 +190,7 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
         email: user.email,
         password: '',
         isActive: user.isActive,
+        rolUser: user.rolUser,
       });
     }
   }, [user, reset]);
@@ -207,6 +212,7 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
           apellido: data.apellido,
           email: data.email,
           isActive: data.isActive,
+          rolUser: data.rolUser,
         } as UpdateUserRequest;
 
         // Only add password if it's not empty
@@ -220,6 +226,7 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
           apellido: data.apellido,
           email: data.email,
           password: data.password!,
+          rolUser: data.rolUser,
         } as CreateUserRequest;
       }
 
@@ -300,6 +307,22 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
         error={errors.email?.message}
       />
 
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Rol
+        </label>
+        <select
+          {...register('rolUser')}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value={RolUser.USER}>Usuario</option>
+          <option value={RolUser.ADMIN}>Administrador</option>
+        </select>
+        {errors.rolUser && (
+          <p className="mt-1 text-sm text-red-600">{errors.rolUser.message}</p>
+        )}
+      </div>
+
       {!isEdit && (
         <div>
           <Input
@@ -311,7 +334,7 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
           />
           <PasswordRequirements 
             password={watchedPassword || ''} 
-            show={!isEdit && watchedPassword && watchedPassword.length > 0}
+            show={Boolean(!isEdit && watchedPassword && watchedPassword.length > 0)}
           />
         </div>
       )}
@@ -328,7 +351,7 @@ export function UserForm({ user, onSubmit, onSuccess, onCancel, isEdit = false }
           />
           <PasswordRequirements 
             password={watchedPassword || ''} 
-            show={isEdit && watchedPassword && watchedPassword.length > 0}
+            show={Boolean(isEdit && watchedPassword && watchedPassword.length > 0)}
           />
         </div>
       )}

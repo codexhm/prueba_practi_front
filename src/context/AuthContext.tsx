@@ -5,6 +5,7 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { AuthState, AuthContextType, UserResponse } from '../types';
+import { RolUser } from '../types';
 import { authService } from '../services';
 
 /**
@@ -167,12 +168,55 @@ export function AuthProvider({ children }: AuthProviderProps) {
 }
 
 /**
- * Hook to use authentication context
+ * Hook to use authentication context with role-based utilities
  */
-export function useAuth(): AuthContextType {
+export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  return context;
+
+  /**
+   * Check if current user is admin
+   */
+  const isAdmin = (): boolean => {
+    return context.user?.rolUser === RolUser.ADMIN;
+  };
+
+  /**
+   * Check if current user is regular user
+   */
+  const isUser = (): boolean => {
+    return context.user?.rolUser === RolUser.USER;
+  };
+
+  /**
+   * Check if current user has admin privileges
+   */
+  const canManageUsers = (): boolean => {
+    return isAdmin();
+  };
+
+  /**
+   * Check if current user can create users
+   */
+  const canCreateUsers = (): boolean => {
+    return context.isAuthenticated; // Both admin and user can create
+  };
+
+  /**
+   * Check if current user can view users
+   */
+  const canViewUsers = (): boolean => {
+    return context.isAuthenticated; // Both admin and user can view
+  };
+
+  return {
+    ...context,
+    isAdmin,
+    isUser,
+    canManageUsers,
+    canCreateUsers,
+    canViewUsers,
+  };
 }

@@ -3,6 +3,16 @@
  */
 
 /**
+ * User roles constant
+ */
+export const RolUser = {
+  ADMIN: 'admin',
+  USER: 'user',
+} as const;
+
+export type RolUser = typeof RolUser[keyof typeof RolUser];
+
+/**
  * User response interface (matches backend UsuarioResponseDto)
  */
 export interface User {
@@ -11,6 +21,7 @@ export interface User {
   apellido: string;
   email: string;
   isActive: boolean;
+  rolUser: RolUser;
   createdAt: string;
   updatedAt: string;
 }
@@ -23,6 +34,7 @@ export interface CreateUserRequest {
   apellido: string;
   email: string;
   password: string;
+  rolUser?: RolUser;
 }
 
 /**
@@ -34,6 +46,7 @@ export interface UpdateUserRequest {
   email?: string;
   password?: string;
   isActive?: boolean;
+  rolUser?: RolUser;
 }
 
 /**
@@ -45,4 +58,5 @@ export interface UserFormData {
   email: string;
   password?: string;
   isActive: boolean;
+  rolUser: RolUser;
 }

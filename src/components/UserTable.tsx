@@ -4,6 +4,7 @@
 
 import { PencilIcon, TrashIcon, EyeIcon } from '@heroicons/react/24/outline';
 import type { User } from '../types';
+import { RolUser } from '../types';
 import { Button } from './ui';
 
 /**
@@ -15,12 +16,13 @@ interface UserTableProps {
   onView: (user: User) => void;
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
+  canManage?: boolean; // Whether user can edit/delete
 }
 
 /**
  * User table component
  */
-export function UserTable({ users, loading, onView, onEdit, onDelete }: UserTableProps) {
+export function UserTable({ users, loading, onView, onEdit, onDelete, canManage = false }: UserTableProps) {
   if (loading) {
     return (
       <div className="animate-pulse">
@@ -53,6 +55,9 @@ export function UserTable({ users, loading, onView, onEdit, onDelete }: UserTabl
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Email
+            </th>
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Rol
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Estado
@@ -97,6 +102,17 @@ export function UserTable({ users, loading, onView, onEdit, onDelete }: UserTabl
               <td className="px-6 py-4 whitespace-nowrap">
                 <span
                   className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    user.rolUser === RolUser.ADMIN
+                      ? 'bg-purple-100 text-purple-800'
+                      : 'bg-blue-100 text-blue-800'
+                  }`}
+                >
+                  {user.rolUser === RolUser.ADMIN ? 'Administrador' : 'Usuario'}
+                </span>
+              </td>
+              <td className="px-6 py-4 whitespace-nowrap">
+                <span
+                  className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                     user.isActive
                       ? 'bg-green-100 text-green-800'
                       : 'bg-red-100 text-red-800'
@@ -118,23 +134,27 @@ export function UserTable({ users, loading, onView, onEdit, onDelete }: UserTabl
                   >
                     <EyeIcon className="h-4 w-4" />
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onEdit(user)}
-                    title="Editar usuario"
-                  >
-                    <PencilIcon className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => onDelete(user)}
-                    disabled={!user.isActive}
-                    title={user.isActive ? "Eliminar usuario" : "No se puede eliminar un usuario inactivo"}
-                  >
-                    <TrashIcon className="h-4 w-4" />
-                  </Button>
+                  {canManage && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onEdit(user)}
+                      title="Editar usuario"
+                    >
+                      <PencilIcon className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {canManage && (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => onDelete(user)}
+                      disabled={!user.isActive}
+                      title={user.isActive ? "Eliminar usuario" : "No se puede eliminar un usuario inactivo"}
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </td>
             </tr>

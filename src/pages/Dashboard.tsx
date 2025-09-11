@@ -16,7 +16,7 @@ import { UserDetails } from '../components/UserDetails';
  * Dashboard page component
  */
 export function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user, logout, canCreateUsers, canManageUsers } = useAuth();
   const { users, loading, error, createUser, updateUser, deleteUser, refreshUsers, clearError } = useUsers();
   
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -125,10 +125,12 @@ export function Dashboard() {
                     <ArrowPathIcon className="h-5 w-5 mr-2" />
                     Actualizar
                   </Button>
-                  <Button onClick={() => setIsCreateModalOpen(true)}>
-                    <PlusIcon className="h-5 w-5 mr-2" />
-                    Nuevo Usuario
-                  </Button>
+                  {canCreateUsers() && (
+                    <Button onClick={() => setIsCreateModalOpen(true)}>
+                      <PlusIcon className="h-5 w-5 mr-2" />
+                      Nuevo Usuario
+                    </Button>
+                  )}
                 </div>
               </div>
             </CardHeader>
@@ -151,6 +153,7 @@ export function Dashboard() {
               onView={handleViewUser}
               onEdit={handleEditUser}
               onDelete={handleDeleteUser}
+              canManage={canManageUsers()}
             />
           </Card>
         </div>

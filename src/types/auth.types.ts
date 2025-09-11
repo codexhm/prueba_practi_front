@@ -2,6 +2,8 @@
  * Authentication related types based on backend DTOs
  */
 
+import { RolUser } from './user.types';
+
 /**
  * Login request interface
  */
@@ -20,6 +22,7 @@ export interface AuthResponse {
   user: UserResponse;
 }
 
+
 /**
  * User response interface (matches backend UsuarioResponseDto)
  */
@@ -29,6 +32,7 @@ export interface UserResponse {
   apellido: string;
   email: string;
   isActive: boolean;
+  rolUser: RolUser;
   createdAt: string;
   updatedAt: string;
 }
