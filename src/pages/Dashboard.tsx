@@ -7,7 +7,8 @@ import { PlusIcon, ArrowRightOnRectangleIcon, ArrowPathIcon } from '@heroicons/r
 import { useAuth } from '../context/AuthContext';
 import { useUsers } from '../hooks/useUsers';
 import type { User, CreateUserRequest, UpdateUserRequest } from '../types';
-import { Button, Card, CardHeader, CardTitle, Modal } from '../components/ui';
+import { Button, Card, CardHeader, CardTitle, Modal, ToastContainer } from '../components/ui';
+import { useToast } from '../hooks/useToast';
 import { UserTable } from '../components/UserTable';
 import { UserForm } from '../components/forms/UserForm';
 import { UserDetails } from '../components/UserDetails';
@@ -16,8 +17,9 @@ import { UserDetails } from '../components/UserDetails';
  * Dashboard page component
  */
 export function Dashboard() {
-  const { user, logout, canCreateUsers, canManageUsers } = useAuth();
+  const { user, logout, isAdmin, canCreateUsers, canManageUsers, getUserRoleDisplayName } = useAuth();
   const { users, loading, error, createUser, updateUser, deleteUser, refreshUsers, clearError } = useUsers();
+  const { toasts, removeToast, warning: showWarning, success: showSuccess } = useToast();
   
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -37,6 +39,13 @@ export function Dashboard() {
    * Handle edit user
    */
   const handleEditUser = (user: User): void => {
+    if (!canManageUsers()) {
+      showWarning(
+        'Solo los administradores pueden editar usuarios',
+        { title: '⚠️ Acceso denegado' }
+      );
+      return;
+    }
     setSelectedUser(user);
     setIsEditModalOpen(true);
   };
@@ -45,9 +54,18 @@ export function Dashboard() {
    * Handle delete user
    */
   const handleDeleteUser = (user: User): void => {
+    if (!canManageUsers()) {
+      showWarning(
+        'Solo los administradores pueden eliminar usuarios',
+        { title: '⚠️ Acceso denegado' }
+      );
+      return;
+    }
+    
     // Only allow deletion of active users
     if (!user.isActive) {
-      return; // Do nothing if user is inactive
+      showWarning('No se puede eliminar un usuario inactivo');
+      return;
     }
     
     setSelectedUser(user);
@@ -64,8 +82,7 @@ export function Dashboard() {
       if (success) {
         setIsDeleteModalOpen(false);
         setSelectedUser(null);
-        // Optionally show a success message
-        console.log(`Usuario ${selectedUser.nombre} ${selectedUser.apellido} eliminado exitosamente`);
+        showSuccess(`Usuario ${selectedUser.nombre} ${selectedUser.apellido} eliminado exitosamente`);
       }
     }
   };
@@ -75,6 +92,7 @@ export function Dashboard() {
    */
   const handleCreateSuccess = (): void => {
     setIsCreateModalOpen(false);
+    showSuccess('Usuario creado exitosamente');
   };
 
   /**
@@ -83,6 +101,7 @@ export function Dashboard() {
   const handleEditSuccess = (): void => {
     setIsEditModalOpen(false);
     setSelectedUser(null);
+    showSuccess('Usuario actualizado exitosamente');
   };
 
   return (
@@ -93,9 +112,18 @@ export function Dashboard() {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-              <p className="mt-1 text-sm text-gray-600">
-                Bienvenido, {user?.nombre} {user?.apellido}
-              </p>
+              <div className="mt-1 flex items-center space-x-3">
+                <p className="text-sm text-gray-600">
+                  Bienvenido, {user?.nombre} {user?.apellido}
+                </p>
+                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                  isAdmin() 
+                    ? 'bg-purple-100 text-purple-800' 
+                    : 'bg-blue-100 text-blue-800'
+                }`}>
+                  {getUserRoleDisplayName()}
+                </span>
+              </div>
             </div>
             <Button
               variant="outline"
@@ -136,14 +164,35 @@ export function Dashboard() {
             </CardHeader>
 
             {error && (
-              <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-                {error.message}
-                <button
-                  onClick={clearError}
-                  className="ml-2 text-red-600 hover:text-red-800"
-                >
-                  ×
-                </button>
+              <div className={`mb-4 border px-4 py-3 rounded ${
+                error.statusCode === 403 
+                  ? 'bg-orange-50 border-orange-200 text-orange-700'
+                  : 'bg-red-50 border-red-200 text-red-700'
+              }`}>
+                <div className="flex items-start">
+                  <div className="flex-1">
+                    {error.statusCode === 403 ? (
+                      <div>
+                        <div className="font-medium">⚠️ Acceso denegado</div>
+                        <div className="text-sm mt-1">
+                          No tienes permisos suficientes para realizar esta acción. 
+                          Solo los administradores pueden {error.message.includes('actualizar') ? 'actualizar' : 
+                          error.message.includes('eliminar') ? 'eliminar' : 'gestionar'} usuarios.
+                        </div>
+                      </div>
+                    ) : (
+                      error.message
+                    )}
+                  </div>
+                  <button
+                    onClick={clearError}
+                    className={`ml-2 font-bold ${
+                      error.statusCode === 403 ? 'text-orange-600 hover:text-orange-800' : 'text-red-600 hover:text-red-800'
+                    }`}
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
             )}
 
@@ -233,6 +282,9 @@ export function Dashboard() {
           </div>
         )}
       </Modal>
+
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
     </div>
   );
 }

@@ -66,6 +66,10 @@ class HttpService {
             // Token expired or invalid, redirect to login
             this.handleUnauthorized();
           }
+        } else if (error.response?.status === 403) {
+          console.log('🚫 Error 403 - Acceso denegado por falta de permisos');
+          // Don't redirect on 403, just show the error to the user
+          // The component should handle this gracefully
         }
         return Promise.reject(this.formatError(error));
       }

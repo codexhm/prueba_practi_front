@@ -211,6 +211,14 @@ export function useAuth() {
     return context.isAuthenticated; // Both admin and user can view
   };
 
+  /**
+   * Get display name for user role
+   */
+  const getUserRoleDisplayName = (): string => {
+    if (!context.user) return '';
+    return context.user.rolUser === RolUser.ADMIN ? 'Administrador' : 'Usuario';
+  };
+
   return {
     ...context,
     isAdmin,
@@ -218,5 +226,6 @@ export function useAuth() {
     canManageUsers,
     canCreateUsers,
     canViewUsers,
+    getUserRoleDisplayName,
   };
 }
